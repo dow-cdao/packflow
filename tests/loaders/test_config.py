@@ -143,17 +143,17 @@ def test_apply_env_vars_no_warning_when_same_value(tmp_path, caplog):
     os.environ.pop("PACKFLOW_TEST_VAR", None)
 
 
-def test_apply_env_vars_warns_on_overwrite(caplog):
-    """Test that a warning is issued when overwriting a different existing value"""
+def test_apply_env_vars_preserves_existing_value(caplog):
+    """Test that existing environment variables take precedence over packflow.yaml defaults"""
     os.environ["PACKFLOW_TEST_VAR"] = "original"
     config = PackflowConfig(name="test_project", env={"PACKFLOW_TEST_VAR": "new_value"})
 
     import logging
 
-    with caplog.at_level(logging.WARNING):
+    with caplog.at_level(logging.DEBUG):
         apply_env_vars(config)
 
-    assert os.environ["PACKFLOW_TEST_VAR"] == "new_value"
+    assert os.environ["PACKFLOW_TEST_VAR"] == "original"
     os.environ.pop("PACKFLOW_TEST_VAR", None)
 
 

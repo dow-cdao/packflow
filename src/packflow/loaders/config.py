@@ -112,7 +112,8 @@ def apply_env_vars(config: "PackflowConfig") -> None:
     """
     Apply environment variables from the packflow.yaml env section.
 
-    Warns when a key is already set in the environment with a different value.
+    Existing environment variables take precedence; packflow.yaml values serve
+    as defaults when a key is not already defined in the environment.
     """
     from packflow.logger import get_logger
 
@@ -120,12 +121,14 @@ def apply_env_vars(config: "PackflowConfig") -> None:
 
     for key, value in config.env.items():
         existing = os.environ.get(key)
-        if existing is not None and existing != value:
-            logger.warning(
-                f"Overwriting existing environment variable '{key}' "
-                f"(current: '{existing}', packflow.yaml: '{value}')"
-            )
-        os.environ[key] = value
+        if existing is not None:
+            if existing != value:
+                logger.debug(
+                    f"Preserving existing environment variable '{key}' "
+                    f"(current: '{existing}', packflow.yaml default: '{value}')"
+                )
+        else:
+            os.environ[key] = str(value)
 
 
 def validate_for_export(

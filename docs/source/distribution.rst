@@ -39,7 +39,7 @@ The purpose of ``packflow.yaml`` is to track:
     - These configuration fields specify how an Inference Backend may be loaded from the Packflow project.
 
 3. Environment variable configuration (``env:`` section).
-    - Key/value pairs defined here are applied as environment variables whenever the project is loaded. A warning is emitted if an existing variable is overwritten with a different value.
+    - Key/value pairs defined here are applied as default environment variables whenever the project is loaded. Existing environment variables take precedence to support runtime overrides; values in ``packflow.yaml`` are applied only when a key is not already defined in the environment.
 
 4. Backend configuration (``backend_config:`` section).
     - Preprocessor and backend settings applied automatically when loading the project via ``InferenceBackendLoader.from_project()``. See :ref:`Backend Configuration<backend-configuration>` and :ref:`Configuration Sources<configuration-sources>` for details.
